@@ -13,6 +13,38 @@
     justify-content: center; z-index: 9999; padding: 20px;
     animation: fadeIn 0.2s ease;
   }
+  .section-badge {
+    display:inline-flex; align-items:center; gap:8px; margin-top:10px;
+    padding:7px 12px; border-radius:999px; background:#eef2ff; color:#4338ca;
+    border:1px solid #c7d2fe; font-size:12px; font-weight:800; letter-spacing:.3px;
+  }
+  .portal-card { margin-bottom:24px; }
+  .portal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+  .portal-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .btn-primary { background:#4f46e5; color:white; padding:10px 16px; font-weight:700; border-radius:10px; border:0; cursor:pointer; }
+  .btn-secondary { background:#f8fafc; color:#334155; padding:10px 16px; font-weight:700; border-radius:10px; border:1.5px solid #e2e8f0; cursor:pointer; }
+  .btn-secondary:hover { background:#f1f5f9; }
+  .deadline-panel { margin-top:16px; padding:16px; border:1.5px solid #e2e8f0; border-radius:14px; background:#f8fafc; display:none; }
+  .deadline-panel.show { display:block; }
+  .deadline-panel-grid { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+  .deadline-panel-grid .field { min-width:240px; flex:1; }
+  .deadline-panel label { margin:0 0 6px; font-size:12px; color:#475569; font-weight:700; display:block; }
+  .deadline-panel input { width:100%; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:10px; background:#fff; }
+  .deadline-help { margin-top:10px; font-size:12px; color:#64748b; }
+  .submissions-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .nav-pill {
+    padding:10px 14px; border-radius:10px; border:1.5px solid #e2e8f0; background:#fff;
+    color:#475569; font-weight:700; font-size:13px; cursor:pointer;
+  }
+  .nav-pill.active { background:#eef2ff; color:#4338ca; border-color:#c7d2fe; }
+  .nav-pill .count { margin-left:6px; background:#f1f5f9; color:#334155; padding:2px 7px; border-radius:999px; font-size:11px; }
+  .nav-pill.active .count { background:#dbe4ff; color:#3730a3; }
+  .table-meta { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; color:#64748b; font-size:13px; }
+  .pager { display:flex; align-items:center; gap:8px; margin-left:auto; }
+  .pager button { padding:8px 12px; border-radius:8px; border:1.5px solid #e2e8f0; background:#fff; color:#334155; font-weight:700; cursor:pointer; }
+  .pager button:disabled { opacity:.5; cursor:not-allowed; }
+  .pager .page-indicator { font-size:12px; color:#64748b; font-weight:700; min-width:90px; text-align:center; }
+  .status-note { font-size:12px; color:#64748b; margin-top:4px; }
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .scoring-box {
     background: #fff; border-radius: 20px; max-width: 580px; width: 100%;
@@ -156,7 +188,8 @@
     <div>
       <div class="eyebrow">INSTRUCTOR DASHBOARD</div>
       <h1>Submission Monitor</h1>
-      <p>View student Google Drive submissions in one place.</p>
+      <p>Track BSCS 2A submissions, control the deadline, and review who has passed.</p>
+      <div class="section-badge">Section: BSCS 2A only</div>
     </div>
     <div>
       <button onclick="loadDashboardData()" class="refresh">Refresh</button>
@@ -165,15 +198,32 @@
   </header>
 
   <!-- PORTAL CONTROL -->
-  <div class="toolbar" style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
-    <div>
-      <h3 style="margin:0 0 4px; font-size:16px;">Portal Control</h3>
-      <p style="margin:0; font-size:13px; color:#64748b;" id="currentStatusText">Loading portal status...</p>
+  <div class="toolbar portal-card">
+    <div class="portal-head">
+      <div>
+        <h3 style="margin:0 0 4px; font-size:16px;">Portal Control (BSCS 2A)</h3>
+        <p style="margin:0; font-size:13px; color:#64748b;" id="currentStatusText">Loading portal status...</p>
+        <p class="status-note" id="deadlineSummary">Deadline: --</p>
+      </div>
+      <div class="portal-actions">
+        <button id="toggleBtn" onclick="toggleSubmissionStatus()" style="padding:10px 16px; font-weight:700;"></button>
+        <button class="btn-secondary" id="deadlineToggleBtn" onclick="toggleDeadlinePanel()">Set / Edit Deadline</button>
+      </div>
     </div>
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-      <input type="datetime-local" id="deadlineInput" style="padding:10px; width:auto;">
-      <button onclick="updateSettings('deadline')" style="background:#4f46e5; color:white; padding:10px 16px; font-weight:600;">Set Deadline</button>
-      <button id="toggleBtn" onclick="toggleSubmissionStatus()" style="padding:10px 16px; font-weight:600;"></button>
+
+    <div id="deadlinePanel" class="deadline-panel" aria-hidden="true">
+      <div class="deadline-panel-grid">
+        <div class="field">
+          <label for="deadlineInput">Submission deadline</label>
+          <input type="datetime-local" id="deadlineInput">
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="updateSettings('deadline')">Save Deadline</button>
+          <button class="btn-secondary" onclick="clearDeadline()">Clear Deadline</button>
+          <button class="btn-secondary" onclick="toggleDeadlinePanel(false)">Close</button>
+        </div>
+      </div>
+      <div class="deadline-help">Tip: Saving a deadline automatically opens the portal. Use "Clear Deadline" to keep submissions open with no time limit.</div>
     </div>
   </div>
 
@@ -184,16 +234,31 @@
     <div class="stat"><span>Latest</span><strong id="latest">—</strong></div>
   </section>
 
-  <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap">
-    <input id="search" type="search" placeholder="Search student name..." oninput="render()" style="flex:1;min-width:200px">
-    <select id="sectionFilter" onchange="render()">
-      <option value="">All Sections</option>
+  <div class="submissions-nav" id="submissionsNav">
+    <button class="nav-pill active" data-view="all" onclick="setSubmissionView('all')">All <span class="count" id="countAll">0</span></button>
+    <button class="nav-pill" data-view="pending" onclick="setSubmissionView('pending')">Pending <span class="count" id="countPending">0</span></button>
+    <button class="nav-pill" data-view="passed" onclick="setSubmissionView('passed')">Passed / Approved <span class="count" id="countPassed">0</span></button>
+  </div>
+
+  <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input id="search" type="search" placeholder="Search student name..." oninput="onFiltersChanged()" style="flex:1;min-width:220px">
+    <select id="sectionFilter" onchange="onFiltersChanged()" style="min-width:180px">
+      <option value="BSCS 2A">BSCS 2A</option>
     </select>
-    <select id="statusFilter" onchange="render()">
+    <select id="statusFilter" onchange="onFiltersChanged()" style="min-width:170px">
       <option value="">All Status</option>
       <option value="Pending">Pending</option>
       <option value="Approved">Approved</option>
     </select>
+  </div>
+
+  <div class="table-meta">
+    <div id="tableMetaText">Showing 0 submissions</div>
+    <div class="pager">
+      <button id="prevPageBtn" onclick="changePage(-1)">Prev</button>
+      <span class="page-indicator" id="pageIndicator">Page 1 / 1</span>
+      <button id="nextPageBtn" onclick="changePage(1)">Next</button>
+    </div>
   </div>
 
   <div class="table-wrap">
@@ -223,11 +288,28 @@
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby98QvlSPYEW8UMBwOtJGeBa9y2Vfjpnzvua_KQn0Ud2jodU9iFgvIDjaORb7nSpd8d/exec";
+const ALLOWED_SECTION = "BSCS 2A"; // Portal is intentionally limited to one section.
+const PAGE_SIZE = 10;
+
+// Grading criteria for: "Video Coding Examination - HTML, CSS, JavaScript"
+// (Student Profile + Basic Calculator). Edit points/labels here if needed.
+const DEFAULT_CRITERIA = [
+  { id: "html_profile",      label: "HTML Structure & Student Profile (complete info, proper structure)", low: 3,  mid: 7,  high: 10 },
+  { id: "css_basic",         label: "Basic CSS Application (formatting, spacing, readable layout)",       low: 3,  mid: 7,  high: 10 },
+  { id: "navigation",        label: "Hyperlink & Page Navigation (working links between pages)",          low: 1,  mid: 3,  high: 5  },
+  { id: "js_functionality",  label: "JavaScript Functionality (inputs, conversion, operations, display)",  low: 7,  mid: 14, high: 20 },
+  { id: "testing_accuracy",  label: "Calculator Testing & Accuracy (all operations + divide by zero)",    low: 7,  mid: 14, high: 20 },
+  { id: "explanation",       label: "Code Explanation & Understanding (clear demo/explanation)",          low: 12, mid: 24, high: 35 }
+];
+const DEFAULT_MAX_SCORE = DEFAULT_CRITERIA.reduce((sum, c) => sum + (Number(c.high) || 0), 0);
+
 let submissions = [];
 let adminPassword = "";
 let currentSettings = {};
 let scoringCriteria = [];
 let maxScore = 0;
+let submissionView = "all"; // all | pending | passed
+let currentPage = 1;
 
 const SESSION_KEY = "teacherDashboardSession";
 
@@ -304,6 +386,52 @@ function logout() {
   location.reload();
 }
 
+function normalizeSection(section) {
+  return String(section || "").trim().toUpperCase().replace(/\s+/g, " ");
+}
+function isAllowedSection(section) {
+  return normalizeSection(section) === normalizeSection(ALLOWED_SECTION);
+}
+function getScopedSubmissions() {
+  return submissions.filter(s => isAllowedSection(s.section));
+}
+function formatDeadlineForInput(deadlineStr) {
+  if (!deadlineStr) return "";
+  const raw = String(deadlineStr).trim();
+  // Handles "YYYY-MM-DDTHH:mm" (local datetime-local value) and ISO-like strings.
+  const m = raw.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+  if (m) return m[1];
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function formatDeadlineDisplay(deadlineStr) {
+  if (!deadlineStr) return "No deadline set";
+  const raw = String(deadlineStr).trim();
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw;
+  return d.toLocaleString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+function normalizeCriteria(list) {
+  if (!Array.isArray(list) || !list.length) return [];
+  return list.map((c, idx) => {
+    const label = String(c.label || c.name || `Criteria ${idx + 1}`).trim();
+    const id = String(c.id || label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || `crit_${idx + 1}`);
+    const low = Number(c.low ?? c.min ?? 0);
+    const high = Number(c.high ?? c.max ?? c.points ?? 0);
+    const mid = Number(c.mid ?? Math.round((low + high) / 2));
+    return { id, label, low, mid, high };
+  }).filter(c => c.label && Number.isFinite(c.high));
+}
+
+function getEffectiveCriteria() {
+  // Use the exam rubric from the attached activity (HTML/CSS/JS Video Coding Exam).
+  // To revert to backend-provided criteria, replace this with the backend criteria logic.
+  return { criteria: DEFAULT_CRITERIA, max: DEFAULT_MAX_SCORE };
+}
+
 async function loadDashboardData() {
   const body = document.getElementById("tableBody");
   body.innerHTML = '<tr><td colspan="9" class="empty">Loading submissions...</td></tr>';
@@ -317,15 +445,21 @@ async function loadDashboardData() {
       return;
     }
 
-    submissions = data.submissions || [];
+    submissions = (data.submissions || []).filter(s => isAllowedSection(s.section));
     currentSettings = data.settings || {};
     scoringCriteria = data.criteria || [];
     maxScore = data.maxScore || 0;
 
-    const sections = [...new Set(submissions.map(s => s.section).filter(Boolean))].sort();
-    document.getElementById("sectionFilter").innerHTML =
-      '<option value="">All Sections</option>' +
-      sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    // Apply exam-specific rubric for this activity (matches the attached doc).
+    const effective = getEffectiveCriteria();
+    scoringCriteria = effective.criteria;
+    maxScore = effective.max;
+
+    // Section is fixed to BSCS 2A only.
+    const sectionFilter = document.getElementById("sectionFilter");
+    sectionFilter.innerHTML = `<option value="${escapeHtml(ALLOWED_SECTION)}">${escapeHtml(ALLOWED_SECTION)}</option>`;
+    sectionFilter.value = ALLOWED_SECTION;
+    sectionFilter.disabled = true;
 
     renderSettingsUI();
     render();
@@ -338,6 +472,8 @@ async function loadDashboardData() {
 function renderSettingsUI() {
   const statusText = document.getElementById("currentStatusText");
   const toggleBtn = document.getElementById("toggleBtn");
+  const deadlineSummary = document.getElementById("deadlineSummary");
+  const deadlineInput = document.getElementById("deadlineInput");
 
   if (currentSettings.status === "closed") {
     statusText.innerHTML = "Status: <strong style='color:#dc2626;'>CLOSED</strong> (Students cannot submit)";
@@ -345,16 +481,40 @@ function renderSettingsUI() {
     toggleBtn.style.background = "#16a34a";
     toggleBtn.style.color = "white";
   } else {
-    statusText.innerHTML = "Status: <strong style='color:#16a34a;'>OPEN</strong> " + (currentSettings.deadline ? `(Deadline: ${currentSettings.deadline})` : "(No deadline set)");
+    statusText.innerHTML = "Status: <strong style='color:#16a34a;'>OPEN</strong> (Accepting BSCS 2A submissions)";
     toggleBtn.textContent = "Close Submission Portal";
     toggleBtn.style.background = "#dc2626";
     toggleBtn.style.color = "white";
   }
+
+  deadlineSummary.textContent = "Deadline: " + formatDeadlineDisplay(currentSettings.deadline);
+  const inputVal = formatDeadlineForInput(currentSettings.deadline);
+  if (inputVal) deadlineInput.value = inputVal;
+}
+
+function toggleDeadlinePanel(force) {
+  const panel = document.getElementById("deadlinePanel");
+  const btn = document.getElementById("deadlineToggleBtn");
+  const show = typeof force === "boolean" ? force : !panel.classList.contains("show");
+  panel.classList.toggle("show", show);
+  panel.setAttribute("aria-hidden", show ? "false" : "true");
+  btn.textContent = show ? "Hide Deadline Settings" : "Set / Edit Deadline";
+  if (show) {
+    const input = document.getElementById("deadlineInput");
+    const v = formatDeadlineForInput(currentSettings.deadline);
+    if (v) input.value = v;
+    input.focus();
+  }
+}
+
+async function clearDeadline() {
+  if (!confirm("Clear the deadline? The portal will stay open with no time limit (unless closed).")) return;
+  await updateSettings("clearDeadline");
 }
 
 async function updateSettings(type, customValue = null) {
-  let newStatus = currentSettings.status;
-  let newDeadline = currentSettings.deadline;
+  let newStatus = currentSettings.status || "open";
+  let newDeadline = currentSettings.deadline || "";
 
   if (type === "toggle") {
     newStatus = currentSettings.status === "closed" ? "open" : "closed";
@@ -362,7 +522,9 @@ async function updateSettings(type, customValue = null) {
     const val = document.getElementById("deadlineInput").value;
     if (!val) { alert("Please pick a valid deadline date & time."); return; }
     newDeadline = val;
-    newStatus = "open";
+    newStatus = "open"; // saving a deadline should open the portal
+  } else if (type === "clearDeadline") {
+    newDeadline = "";
   }
 
   const res = await fetch(SCRIPT_URL, {
@@ -377,9 +539,10 @@ async function updateSettings(type, customValue = null) {
   });
   const result = await res.json();
   if (result.success) {
-    currentSettings = result.settings;
+    currentSettings = result.settings || { status: newStatus, deadline: newDeadline };
     renderSettingsUI();
-    alert("Portal settings updated successfully!");
+    if (type === "clearDeadline") toggleDeadlinePanel(false);
+    alert(type === "clearDeadline" ? "Deadline cleared." : "Portal settings updated successfully!");
   } else {
     alert("Failed to update settings: " + result.message);
   }
@@ -389,37 +552,107 @@ function toggleSubmissionStatus() {
   updateSettings("toggle");
 }
 
-function render() {
-  const q = document.getElementById("search").value.toLowerCase();
+function syncViewButtons() {
+  document.querySelectorAll(".nav-pill[data-view]").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-view") === submissionView);
+  });
+}
+
+function onFiltersChanged() {
+  const statusFilter = document.getElementById("statusFilter").value;
+  if (statusFilter === "Approved") submissionView = "passed";
+  else if (statusFilter === "Pending") submissionView = "pending";
+  else submissionView = "all";
+  syncViewButtons();
+  currentPage = 1;
+  render();
+}
+
+function setSubmissionView(view) {
+  submissionView = view;
+  currentPage = 1;
+  syncViewButtons();
+  // Keep status filter in sync with the selected nav for clarity.
+  const statusFilter = document.getElementById("statusFilter");
+  if (view === "pending") statusFilter.value = "Pending";
+  else if (view === "passed") statusFilter.value = "Approved";
+  else statusFilter.value = "";
+  render();
+}
+
+function changePage(delta) {
+  currentPage += delta;
+  render();
+}
+
+function getFilteredSubmissions() {
+  const q = document.getElementById("search").value.toLowerCase().trim();
   const sec = document.getElementById("sectionFilter").value;
   const stat = document.getElementById("statusFilter").value;
+  const scoped = getScopedSubmissions();
 
-  const filtered = submissions.filter(s =>
-    (String(s.name).toLowerCase().includes(q)) &&
-    (!sec || s.section === sec) &&
-    (!stat || s.status === stat)
-  );
+  return scoped.filter(s => {
+    const matchesSearch = !q || String(s.name || "").toLowerCase().includes(q) || String(s.code || "").toLowerCase().includes(q);
+    const matchesSection = !sec || isAllowedSection(s.section); // fixed to BSCS 2A
+    const matchesStatus = !stat || s.status === stat;
+    const matchesView =
+      submissionView === "all" ? true :
+      submissionView === "pending" ? s.status === "Pending" :
+      submissionView === "passed" ? s.status === "Approved" : true;
+    return matchesSearch && matchesSection && matchesStatus && matchesView;
+  });
+}
 
-  document.getElementById("total").textContent = submissions.length;
-  document.getElementById("approved").textContent = submissions.filter(s => s.status === "Approved").length;
-  document.getElementById("pending").textContent = submissions.filter(s => s.status === "Pending").length;
-  document.getElementById("latest").textContent = submissions.length ? submissions[submissions.length - 1].date : "—";
+function render() {
+  const scoped = getScopedSubmissions();
+  const filtered = getFilteredSubmissions();
+
+  // Stats are scoped to BSCS 2A
+  document.getElementById("total").textContent = scoped.length;
+  document.getElementById("approved").textContent = scoped.filter(s => s.status === "Approved").length;
+  document.getElementById("pending").textContent = scoped.filter(s => s.status === "Pending").length;
+  document.getElementById("latest").textContent = scoped.length ? (scoped[scoped.length - 1].date || "—") : "—";
+
+  // Nav counts
+  document.getElementById("countAll").textContent = scoped.length;
+  document.getElementById("countPending").textContent = scoped.filter(s => s.status === "Pending").length;
+  document.getElementById("countPassed").textContent = scoped.filter(s => s.status === "Approved").length;
+
+  // Pagination
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+  const meta = document.getElementById("tableMetaText");
+  const viewLabel = submissionView === "passed" ? "passed/approved" : submissionView === "pending" ? "pending" : "total";
+  if (!filtered.length) {
+    meta.textContent = `No ${viewLabel} submissions for ${ALLOWED_SECTION}.`;
+  } else {
+    const from = start + 1;
+    const to = start + pageItems.length;
+    meta.textContent = `Showing ${from}-${to} of ${filtered.length} ${viewLabel} submission(s) for ${ALLOWED_SECTION}.`;
+  }
+  document.getElementById("pageIndicator").textContent = `Page ${currentPage} / ${totalPages}`;
+  document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+  document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
 
   const body = document.getElementById("tableBody");
-  if (!filtered.length) {
-    body.innerHTML = '<tr><td colspan="9" class="empty">No submissions found.</td></tr>';
+  if (!pageItems.length) {
+    body.innerHTML = '<tr><td colspan="9" class="empty">No submissions found for this view.</td></tr>';
     return;
   }
 
-  body.innerHTML = filtered.map((s, i) => `
+  body.innerHTML = pageItems.map((s, i) => `
     <tr>
-      <td>${i + 1}</td>
+      <td>${start + i + 1}</td>
       <td><strong>${escapeHtml(s.name)}</strong></td>
-      <td>${escapeHtml(s.section)}</td>
-      <td>${escapeHtml(s.date)}</td>
+      <td>${escapeHtml(s.section || ALLOWED_SECTION)}</td>
+      <td>${escapeHtml(s.date || "—")}</td>
       <td><a class="drive-btn" href="${safeUrl(s.link)}" target="_blank" rel="noopener">OPEN</a></td>
       <td><code class="code-tag">${escapeHtml(s.code) || "—"}</code></td>
-      <td><span class="badge ${String(s.status || '').toLowerCase()}">${escapeHtml(s.status)}</span></td>
+      <td><span class="badge ${String(s.status || '').toLowerCase()}">${escapeHtml(s.status || "Pending")}</span></td>
       <td>
         <strong>${escapeHtml(s.score) || "—"}</strong>
         ${s.breakdown ? `<button class="breakdown-toggle" onclick="toggleBreakdown(${s.rowIndex})">View details</button>
