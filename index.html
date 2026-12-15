@@ -93,10 +93,70 @@
     margin-top: 10px;
   }
   .modal-btn.secondary:hover { background: #e2e8f0; }
+  .section-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
+    padding: 8px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    letter-spacing: .4px; margin-bottom: 18px;
+  }
+  .fixed-section {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    padding: 14px 16px; font-size: 15px; font-weight: 700; color: #0f172a;
+  }
+  .field-hint { margin: 6px 0 0; font-size: 12px; color: #64748b; }
+  .drive-reminder {
+    margin-top: 14px;
+    background: #fffbeb;
+    border: 1.5px solid #fde68a;
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    color: #92400e;
+  }
+  .drive-reminder-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: #b45309;
+  }
+  .drive-reminder p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #78350f;
+  }
+  .drive-reminder ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #92400e;
+  }
+  .drive-reminder li { margin-bottom: 4px; }
+  .drive-reminder li:last-child { margin-bottom: 0; }
+  .confirm-public {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  .confirm-public input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: #4f46e5;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
 
   /* Reminder list sa loob ng modal */
   .reminder-list {
-    text-align: left; background: #f8fafc; border: 1.5px solid #e2e8f0;
+    text-align: left; background: #f8fafc; border: 1.5px solid#e2e8f0;
     border-radius: 12px; padding: 16px; margin-bottom: 18px;
     font-size: 13.5px; color: #334155; line-height: 1.7;
   }
@@ -136,6 +196,8 @@
     <!-- SUBMIT TAB -->
     <div id="submitTab">
       <form id="submissionForm">
+        <div class="section-pill" id="sectionPill">Section: BSCS 2A only</div>
+
         <label for="name">Student Name</label>
         <div class="autocomplete-wrapper">
           <input id="name" type="text" placeholder="Type to search your name..." autocomplete="off" required>
@@ -144,12 +206,25 @@
         <input type="hidden" id="selectedValidName" required>
 
         <label for="section">Section</label>
-        <select id="section" required>
-          <option value="">-- Select Section --</option>
-        </select>
+        <div class="fixed-section" id="sectionDisplay">BSCS 2A</div>
+        <input type="hidden" id="section" value="BSCS 2A" required>
+        <p class="field-hint">This portal is limited to BSCS 2A only.</p>
 
         <label for="link">Google Drive Link</label>
         <input id="link" type="url" placeholder="https://drive.google.com/..." required>
+
+        <div class="drive-reminder" role="note" aria-label="Google Drive link reminder">
+          <div class="drive-reminder-title">Before you submit</div>
+          <p><strong>Make sure your Google Drive link is public/accessible.</strong> Your instructor must be able to open your file.</p>
+          <ul>
+            <li>Set sharing to <strong>"Anyone with the link"</strong> (Viewer).</li>
+            <li>Do not leave it on <strong>"Restricted"</strong>, or your submission may not be checked.</li>
+          </ul>
+          <label class="confirm-public" for="confirmPublic">
+            <input type="checkbox" id="confirmPublic" required>
+            <span>I confirm my Google Drive link is public / accessible to the instructor.</span>
+          </label>
+        </div>
 
         <button type="submit" id="submitBtn">SUBMIT REPORT</button>
       </form>
@@ -202,6 +277,46 @@
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby98QvlSPYEW8UMBwOtJGeBa9y2Vfjpnzvua_KQn0Ud2jodU9iFgvIDjaORb7nSpd8d/exec";
+const ALLOWED_SECTION = "BSCS 2A";
+
+// Optional manual roster (easy to update later in code).
+// If you add names here, they will appear in the dropdown even without backend changes.
+// Update this list anytime (BSCS 2A only).
+const MANUAL_STUDENTS = [
+  { name: "AGUSTIN, R-JHAY VALDEZ", section: "BSCS 2A" },
+  { name: "APORONGAO, ERIKA JONES BRIONES", section: "BSCS 2A" },
+  { name: "ARIOLA, JV GUEVARRA", section: "BSCS 2A" },
+  { name: "BARLAS, JOHN LAWRENCE BALAGUER", section: "BSCS 2A" },
+  { name: "BATUGAL, JOHN FRANK GONZAGA", section: "BSCS 2A" },
+  { name: "BLAQUERA, REYMARK GLARCE", section: "BSCS 2A" },
+  { name: "CABILING, JAYVEE VICMUDO", section: "BSCS 2A" },
+  { name: "CACHO, REXTER JOHN MORANTE", section: "BSCS 2A" },
+  { name: "CASUAR, JEDRICK SORIANO", section: "BSCS 2A" },
+  { name: "DELA CRUZ, GABRIEL MORDEN", section: "BSCS 2A" },
+  { name: "DOMINGO, CZARINA REYES", section: "BSCS 2A" },
+  { name: "DONGALLO, NOEL GAMAZON", section: "BSCS 2A" },
+  { name: "DUYON, MARJORIE RAMOS", section: "BSCS 2A" },
+  { name: "FAIGANE, JHAREN ANTHONY GALANZA", section: "BSCS 2A" },
+  { name: "GA-AS, RICHELLE VIÑEGAS", section: "BSCS 2A" },
+  { name: "GANOTICE, RENGEL COLLADO", section: "BSCS 2A" },
+  { name: "GELACIO, ROMMEL", section: "BSCS 2A" },
+  { name: "ISUGAN, NORMAN JR. PALIMA", section: "BSCS 2A" },
+  { name: "MACARAEG, JOSEFINO JR. ESCOBAR", section: "BSCS 2A" },
+  { name: "MANGASER, CHRISTIAN HIMEDA", section: "BSCS 2A" },
+  { name: "MARIANO, JOHN MICHAEL ARIMBUYUTAN", section: "BSCS 2A" },
+  { name: "MOLINA, JASTINE", section: "BSCS 2A" },
+  { name: "PADER, VANESSA PAGUDAR", section: "BSCS 2A" },
+  { name: "PERIÑA, JILLAN JOYCE PASCUA", section: "BSCS 2A" },
+  { name: "POBRE, BENEDICT RAMOS", section: "BSCS 2A" },
+  { name: "RIGOS, NATASHA ASHLEY FRANCISCO", section: "BSCS 2A" },
+  { name: "RUBIO, JOSEPH VICTOR IBARRA", section: "BSCS 2A" },
+  { name: "SANTOS, JOHN MICHAEL OSORIO", section: "BSCS 2A" },
+  { name: "SARMIENTO, JAYVEE MARBELLA", section: "BSCS 2A" },
+  { name: "SUMAWANG, MARK LOUIE GRANDE", section: "BSCS 2A" },
+  { name: "VALERIO, WILMORE", section: "BSCS 2A" },
+  { name: "VILLUAN, JHON MARC MALIOAT", section: "BSCS 2A" }
+];
+
 let students = [];
 let deadlineInterval = null;
 let pollInterval = null;
@@ -262,6 +377,23 @@ async function loadPortalData() {
   }
 }
 
+function mergeStudents(remoteStudents) {
+  const merged = [];
+  const seen = new Set();
+  [...(remoteStudents || []), ...(MANUAL_STUDENTS || [])].forEach(s => {
+    const name = String(s?.name || "").trim();
+    const section = String(s?.section || "").trim();
+    if (!name) return;
+    const key = normalizeSection(name) + "||" + normalizeSection(section);
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push({ name, section });
+  });
+  return merged
+    .filter(s => normalizeSection(s.section) === normalizeSection(ALLOWED_SECTION))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 async function fetchAndApplySettings(isInitial = false) {
   if (syncInFlight) return;
   syncInFlight = true;
@@ -271,17 +403,17 @@ async function fetchAndApplySettings(isInitial = false) {
     const data = await res.json();
     if (!data.success) throw new Error(data.message || "Failed to load portal data");
 
+    const mergedStudents = mergeStudents(data.students || []);
+
     if (isInitial) {
-      students = data.students || [];
-      students.sort((a, b) => a.name.localeCompare(b.name));
+      students = mergedStudents;
       localStorage.setItem("cachedStudents", JSON.stringify(students));
       populateDropdowns();
-    } else if (data.students) {
-      const incoming = JSON.stringify(data.students);
+    } else {
+      const incoming = JSON.stringify(mergedStudents);
       const existing = JSON.stringify(students);
       if (incoming !== existing) {
-        students = data.students;
-        students.sort((a, b) => a.name.localeCompare(b.name));
+        students = mergedStudents;
         localStorage.setItem("cachedStudents", JSON.stringify(students));
         populateDropdowns();
       }
@@ -296,8 +428,15 @@ async function fetchAndApplySettings(isInitial = false) {
     setSyncState("ok");
   } catch (e) {
     console.error("Settings sync failed", e);
-    setSyncState("error");
-    throw e;
+    // If we have no students yet, fall back to manual list (BSCS 2A only).
+    if (!students.length && MANUAL_STUDENTS.length) {
+      students = mergeStudents([]);
+      populateDropdowns();
+      setSyncState("error");
+    } else {
+      setSyncState("error");
+      throw e;
+    }
   } finally {
     syncInFlight = false;
   }
@@ -335,18 +474,42 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("focus", () => fetchAndApplySettings(false).catch(() => {}));
 
+function normalizeSection(section) {
+  return String(section || "").trim().toUpperCase().replace(/\s+/g, " ");
+}
+
+function getPortalStudents() {
+  return students
+    .filter(s => normalizeSection(s.section) === normalizeSection(ALLOWED_SECTION))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+}
+
 // ===== DROPDOWNS =====
 function populateDropdowns() {
-  const sections = [...new Set(students.map(s => s.section))].sort();
-  const secOpts = sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-  document.getElementById("section").innerHTML = '<option value="">-- Select Section --</option>' + secOpts;
+  const portalStudents = getPortalStudents();
+  const sectionInput = document.getElementById("section");
+  const sectionDisplay = document.getElementById("sectionDisplay");
+  const sectionPill = document.getElementById("sectionPill");
+  sectionInput.value = ALLOWED_SECTION;
+  sectionDisplay.textContent = ALLOWED_SECTION;
+  sectionPill.textContent = `Section: ${ALLOWED_SECTION} only`;
+
+  // Keep the global list scoped to the allowed section for both submit/check flows.
+  students = portalStudents;
 
   setupCustomDropdown("name", "nameDropdown", "selectedValidName", (selectedStudent) => {
     if (selectedStudent) {
-      document.getElementById("section").value = selectedStudent.section;
+      document.getElementById("section").value = ALLOWED_SECTION;
     }
   });
   setupCustomDropdown("checkName", "checkNameDropdown", "selectedCheckValidName", null);
+
+  const nameInput = document.getElementById("name");
+  const checkNameInput = document.getElementById("checkName");
+  if (!portalStudents.length) {
+    nameInput.placeholder = `No ${ALLOWED_SECTION} students found`;
+    checkNameInput.placeholder = `No ${ALLOWED_SECTION} students found`;
+  }
 }
 
 function setupCustomDropdown(inputId, dropdownId, hiddenValidId, onSelectCallback) {
